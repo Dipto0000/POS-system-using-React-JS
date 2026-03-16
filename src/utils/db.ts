@@ -72,3 +72,18 @@ export const deleteItem = (storeName: string, id: string | number): Promise<void
     }
   });
 };
+export const update = <T>(storeName: string, item: T): Promise<void> => {
+  return new Promise(async (resolve, reject) => {
+    try {
+      const db = await openDB();
+      const transaction = db.transaction(storeName, 'readwrite');
+      const store = transaction.objectStore(storeName);
+      const request = store.put(item);
+
+      request.onsuccess = () => resolve();
+      request.onerror = () => reject(request.error);
+    } catch (err) {
+      reject(err);
+    }
+  });
+};
